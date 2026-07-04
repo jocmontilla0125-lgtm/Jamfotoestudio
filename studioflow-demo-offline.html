@@ -1,0 +1,973 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StudioFlow — Demo Offline</title>
+<style>
+  :root {
+    --brand-50: #faf7f2;
+    --brand-100: #f0e9dd;
+    --brand-500: #8a6d3b;
+    --brand-700: #5c4826;
+    --brand-900: #2e2413;
+    --green: #15803d;
+    --green-bg: #f0fdf4;
+    --red: #dc2626;
+    --red-bg: #fef2f2;
+    --amber: #b45309;
+    --amber-bg: #fffbeb;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--brand-50);
+    color: var(--brand-900);
+  }
+  header {
+    background: white;
+    border-bottom: 1px solid var(--brand-100);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+  .header-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .brand { font-weight: 600; font-size: 18px; }
+  .badge {
+    font-size: 11px;
+    background: var(--amber-bg);
+    color: var(--amber);
+    padding: 3px 8px;
+    border-radius: 999px;
+    font-weight: 500;
+  }
+  nav.tabs {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 16px;
+    display: flex;
+    gap: 4px;
+    overflow-x: auto;
+    border-bottom: 1px solid var(--brand-100);
+    background: white;
+  }
+  nav.tabs button {
+    border: none;
+    background: none;
+    padding: 12px 14px;
+    font-size: 14px;
+    color: var(--brand-700);
+    cursor: pointer;
+    white-space: nowrap;
+    border-bottom: 2px solid transparent;
+  }
+  nav.tabs button.active {
+    color: var(--brand-900);
+    border-bottom-color: var(--brand-700);
+    font-weight: 600;
+  }
+  main {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 20px 16px 60px;
+  }
+  .view { display: none; }
+  .view.active { display: block; }
+  h1 { font-size: 22px; margin: 0 0 16px; }
+  h2 { font-size: 15px; margin: 0 0 10px; font-weight: 600; }
+  .grid { display: grid; gap: 12px; }
+  .grid-4 { grid-template-columns: repeat(4, 1fr); }
+  .grid-3 { grid-template-columns: repeat(3, 1fr); }
+  .grid-2 { grid-template-columns: repeat(2, 1fr); }
+  @media (max-width: 720px) {
+    .grid-4 { grid-template-columns: repeat(2, 1fr); }
+    .grid-3 { grid-template-columns: 1fr; }
+    .grid-2 { grid-template-columns: 1fr; }
+  }
+  .card {
+    background: white;
+    border: 1px solid var(--brand-100);
+    border-radius: 14px;
+    padding: 16px;
+  }
+  .card .label { font-size: 13px; color: var(--brand-500); }
+  .card .value { font-size: 20px; font-weight: 600; margin-top: 4px; }
+  .total-card {
+    background: var(--brand-900);
+    color: white;
+    border-radius: 14px;
+    padding: 20px;
+    margin-top: 4px;
+  }
+  .total-card .value { font-size: 28px; }
+  input, select, textarea, button.btn {
+    font-family: inherit;
+    font-size: 14px;
+  }
+  input, select, textarea {
+    width: 100%;
+    padding: 9px 11px;
+    border: 1px solid var(--brand-100);
+    border-radius: 8px;
+    background: white;
+    color: var(--brand-900);
+  }
+  label.field-label {
+    display: block;
+    font-size: 13px;
+    font-weight: 500;
+    margin-bottom: 5px;
+  }
+  .field { margin-bottom: 12px; }
+  button.btn {
+    border: none;
+    border-radius: 999px;
+    padding: 9px 18px;
+    cursor: pointer;
+    font-weight: 500;
+    background: var(--brand-700);
+    color: white;
+  }
+  button.btn:hover { background: var(--brand-900); }
+  button.btn.outline {
+    background: white;
+    color: var(--brand-700);
+    border: 1px solid var(--brand-100);
+  }
+  button.btn.danger { background: white; color: var(--red); border: 1px solid #fecaca; }
+  button.btn.small { padding: 5px 12px; font-size: 12px; }
+  button.btn:disabled { opacity: .5; cursor: not-allowed; }
+
+  /* Calendario público */
+  .cal-grid { display: grid; grid-template-columns: repeat(7,1fr); gap: 4px; }
+  .cal-weekday { text-align:center; font-size:11px; color:var(--brand-500); }
+  .cal-day {
+    aspect-ratio: 1;
+    border: none;
+    background: none;
+    border-radius: 8px;
+    font-size: 13px;
+    cursor: pointer;
+    color: var(--brand-900);
+  }
+  .cal-day:hover:not(:disabled) { background: var(--brand-50); }
+  .cal-day:disabled { color: #e5ddd0; cursor: not-allowed; }
+  .cal-day.selected { background: var(--brand-700); color: white; }
+  .cal-day.today { box-shadow: inset 0 0 0 1px var(--brand-500); }
+  .slot-btn {
+    border: 1px solid var(--brand-100);
+    border-radius: 8px;
+    padding: 8px;
+    background: white;
+    cursor: pointer;
+    font-size: 13px;
+  }
+  .slot-btn:hover { background: var(--brand-700); color: white; border-color: var(--brand-700); }
+
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { text-align: left; color: var(--brand-500); font-weight: 500; padding: 10px; border-bottom: 1px solid var(--brand-100); }
+  td { padding: 10px; border-bottom: 1px solid #f5f0e8; vertical-align: top; }
+  .pill {
+    font-size: 11px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    display: inline-block;
+  }
+  .pill.pendiente { background: var(--amber-bg); color: var(--amber); }
+  .pill.confirmada { background: var(--green-bg); color: var(--green); }
+  .pill.completada { background: var(--brand-100); color: var(--brand-700); }
+  .pill.cancelada { background: var(--red-bg); color: var(--red); }
+
+  .filters { display:flex; gap:6px; overflow-x:auto; margin-bottom:14px; padding-bottom:4px; }
+  .filters button {
+    border: 1px solid var(--brand-100);
+    background: white;
+    border-radius: 999px;
+    padding: 6px 12px;
+    font-size: 13px;
+    cursor: pointer;
+    white-space: nowrap;
+    color: var(--brand-700);
+  }
+  .filters button.active { background: var(--brand-700); color: white; border-color: var(--brand-700); }
+
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--brand-900);
+    color: white;
+    padding: 10px 18px;
+    border-radius: 999px;
+    font-size: 13px;
+    opacity: 0;
+    transition: opacity .25s;
+    pointer-events: none;
+    z-index: 100;
+  }
+  .toast.show { opacity: 1; }
+
+  .board { display:flex; gap:12px; overflow-x:auto; padding-bottom: 8px; }
+  .board-col { min-width: 220px; flex: 1; }
+  .board-col .col-title { font-size: 11px; text-transform: uppercase; color: var(--brand-500); margin-bottom: 8px; font-weight: 600; }
+  .post-card { background: white; border: 1px solid var(--brand-100); border-radius: 10px; padding: 10px; margin-bottom: 8px; }
+  .post-card .title { font-size: 13px; font-weight: 500; }
+  .post-card .meta { font-size: 11px; color: var(--brand-500); margin-top: 2px; }
+
+  .empty { color: var(--brand-500); font-size: 13px; padding: 20px 0; text-align:center; }
+  .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+  .reset-link { font-size: 12px; color: var(--brand-500); text-decoration: underline; cursor: pointer; background:none; border:none; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="brand">StudioFlow <span class="badge">Demo Offline</span></div>
+    <button class="reset-link" onclick="resetAllData()">Reiniciar datos de prueba</button>
+  </div>
+  <nav class="tabs" id="tabs"></nav>
+</header>
+
+<main id="app"></main>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============================================================
+   STUDIOFLOW — DEMO OFFLINE
+   Simula todo el CRM con datos en localStorage (sin backend).
+   Úsalo para probar los flujos de UX antes de conectar Supabase.
+============================================================ */
+
+const STORAGE_KEY = 'studioflow_demo_v1';
+
+const DEFAULT_DATA = {
+  accounts: [
+    { id: 'provincial', name: 'Banco Provincial', currency: 'VES' },
+    { id: 'venezuela', name: 'Banco de Venezuela', currency: 'VES' },
+    { id: 'bnc', name: 'BNC', currency: 'VES' },
+    { id: 'zelle', name: 'Zelle', currency: 'USD' },
+    { id: 'efectivo', name: 'Efectivo', currency: 'VES' },
+  ],
+  sessionTypes: [
+    { id: 'retrato', name: 'Retrato individual', duration: 60 },
+    { id: 'boda', name: 'Boda', duration: 240 },
+    { id: 'producto', name: 'Fotografía de producto', duration: 90 },
+    { id: 'familiar', name: 'Sesión familiar', duration: 90 },
+  ],
+  expenseCategories: ['Equipo', 'Transporte', 'Edición/Software', 'Marketing', 'Otros'],
+  socialAccounts: [
+    { id: 'ig_estudio', label: 'Estudio — Instagram', platform: 'instagram' },
+    { id: 'fb_estudio', label: 'Estudio — Facebook', platform: 'facebook' },
+    { id: 'ig_personal', label: 'Marca personal — Instagram', platform: 'instagram' },
+  ],
+  sessions: [],
+  transactions: [],
+  contentPosts: [],
+  timeLogs: [],
+};
+
+function loadData() {
+  const raw = localStorage.getItem(STORAGE_KEY);
+  if (!raw) {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(DEFAULT_DATA));
+    return structuredClone(DEFAULT_DATA);
+  }
+  try {
+    return JSON.parse(raw);
+  } catch {
+    return structuredClone(DEFAULT_DATA);
+  }
+}
+
+function saveData() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(DB));
+}
+
+function resetAllData() {
+  if (!confirm('Esto borrará todos los datos de prueba guardados en este navegador. ¿Continuar?')) return;
+  localStorage.removeItem(STORAGE_KEY);
+  DB = loadData();
+  render();
+  toast('Datos reiniciados');
+}
+
+let DB = loadData();
+let currentTab = 'publico';
+let uiState = {
+  calMonth: (() => { const d = new Date(); d.setDate(1); d.setHours(0,0,0,0); return d; })(),
+  selectedDate: null,
+  selectedSessionType: DB.sessionTypes[0]?.id ?? null,
+  sessionFilter: 'todas',
+  openDepositId: null,
+};
+
+function uid() { return 'id_' + Math.random().toString(36).slice(2, 10); }
+
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 2200);
+}
+
+function money(n, currency) {
+  const v = Number(n || 0).toLocaleString('es-VE', { minimumFractionDigits: 2 });
+  return (currency === 'USD' ? '$ ' : 'Bs. ') + v;
+}
+
+/* ---------------- Horario de atención (config) ---------------- */
+// Días abiertos: lunes a sábado. Domingo cerrado.
+const WORKING_DAYS = { 0: false, 1: true, 2: true, 3: true, 4: true, 5: true, 6: true };
+// Únicos horarios disponibles cada día: 11:00 am, 2:00 pm y 4:00 pm.
+const FIXED_SLOT_TIMES = ['11:00', '14:00', '16:00'];
+const SLOT_MINUTES = 60;
+const BOOKING_WINDOW_DAYS = 30;
+
+function toMinutes(hhmm) { const [h,m] = hhmm.split(':').map(Number); return h*60+m; }
+
+function generateDaySlots(date) {
+  if (!WORKING_DAYS[date.getDay()]) return [];
+  const now = new Date();
+  const slots = [];
+  for (const time of FIXED_SLOT_TIMES) {
+    const start = new Date(date); start.setHours(0,0,0,0); start.setMinutes(toMinutes(time));
+    const end = new Date(start); end.setMinutes(start.getMinutes() + SLOT_MINUTES);
+    slots.push({ start, end, isPast: start < now });
+  }
+  return slots;
+}
+
+function isDayBookable(date) {
+  if (!WORKING_DAYS[date.getDay()]) return false;
+  const today = new Date(); today.setHours(0,0,0,0);
+  const max = new Date(today); max.setDate(max.getDate() + BOOKING_WINDOW_DAYS);
+  return date >= today && date <= max;
+}
+
+function getBusyRangesForMonth(monthDate) {
+  return DB.sessions
+    .filter(s => s.status === 'pendiente' || s.status === 'confirmada')
+    .map(s => ({ start: new Date(s.startAt), end: new Date(s.endAt) }));
+}
+
+/* ============================================================
+   RENDER: TABS
+============================================================ */
+const TABS = [
+  { id: 'publico', label: 'Calendario público' },
+  { id: 'sesiones', label: 'Sesiones' },
+  { id: 'finanzas', label: 'Finanzas' },
+  { id: 'contenido', label: 'Contenido' },
+  { id: 'tiempo', label: 'Tiempo' },
+];
+
+function renderTabs() {
+  const nav = document.getElementById('tabs');
+  nav.innerHTML = TABS.map(t =>
+    `<button data-tab="${t.id}" class="${t.id === currentTab ? 'active' : ''}">${t.label}</button>`
+  ).join('');
+  nav.querySelectorAll('button').forEach(btn => {
+    btn.onclick = () => { currentTab = btn.dataset.tab; render(); };
+  });
+}
+
+function render() {
+  renderTabs();
+  const app = document.getElementById('app');
+  if (currentTab === 'publico') app.innerHTML = viewPublico();
+  if (currentTab === 'sesiones') app.innerHTML = viewSesiones();
+  if (currentTab === 'finanzas') app.innerHTML = viewFinanzas();
+  if (currentTab === 'contenido') app.innerHTML = viewContenido();
+  if (currentTab === 'tiempo') app.innerHTML = viewTiempo();
+  attachHandlers();
+}
+
+/* ============================================================
+   VISTA: CALENDARIO PÚBLICO
+============================================================ */
+const WEEKDAYS = ['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
+const MONTHS = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+
+function viewPublico() {
+  const month = uiState.calMonth;
+  const first = new Date(month);
+  const firstWeekday = first.getDay();
+  const daysInMonth = new Date(first.getFullYear(), first.getMonth()+1, 0).getDate();
+  const cells = [];
+  for (let i=0;i<firstWeekday;i++) cells.push(null);
+  for (let d=1; d<=daysInMonth; d++) cells.push(new Date(first.getFullYear(), first.getMonth(), d));
+
+  const today = new Date(); today.setHours(0,0,0,0);
+  const busy = getBusyRangesForMonth(month);
+
+  const dayCells = cells.map(date => {
+    if (!date) return '<div></div>';
+    const bookable = isDayBookable(date);
+    const isSelected = uiState.selectedDate && date.toDateString() === uiState.selectedDate.toDateString();
+    const isToday = date.toDateString() === today.toDateString();
+    return `<button class="cal-day ${isSelected?'selected':''} ${isToday?'today':''}" ${bookable?'':'disabled'}
+              data-date="${date.toISOString()}">${date.getDate()}</button>`;
+  }).join('');
+
+  let slotsHtml = '<p class="empty">Selecciona un día para ver los horarios disponibles.</p>';
+  if (uiState.selectedDate) {
+    const theoretical = generateDaySlots(uiState.selectedDate);
+    const free = theoretical.filter(s => !s.isPast && !busy.some(b => s.start < b.end && s.end > b.start));
+    if (free.length === 0) {
+      slotsHtml = '<p class="empty">No hay horarios disponibles este día.</p>';
+    } else {
+      slotsHtml = `<div class="grid grid-3">` + free.map(s =>
+        `<button class="slot-btn" data-start="${s.start.toISOString()}" data-end="${s.end.toISOString()}">
+          ${s.start.toLocaleTimeString('es-VE',{hour:'numeric',minute:'2-digit'})}
+        </button>`
+      ).join('') + `</div>`;
+    }
+  }
+
+  const typeOptions = DB.sessionTypes.map(t =>
+    `<option value="${t.id}" ${t.id===uiState.selectedSessionType?'selected':''}>${t.name}</option>`
+  ).join('');
+
+  return `
+    <h1>Agenda tu sesión fotográfica</h1>
+    <p style="color:var(--brand-700);margin-top:-8px;margin-bottom:16px;font-size:14px;">
+      Simulación del sitio público — los clientes solo ven horarios libres, nunca datos de otros.
+    </p>
+
+    <div class="field" style="max-width:280px;">
+      <label class="field-label">Tipo de sesión</label>
+      <select id="sessionTypeSelect">${typeOptions}</select>
+    </div>
+
+    <div class="grid grid-2">
+      <div class="card">
+        <div class="row" style="justify-content:space-between;margin-bottom:10px;">
+          <button class="btn outline small" id="prevMonth">‹</button>
+          <strong style="font-size:14px;">${MONTHS[month.getMonth()]} ${month.getFullYear()}</strong>
+          <button class="btn outline small" id="nextMonth">›</button>
+        </div>
+        <div class="cal-grid" style="margin-bottom:4px;">
+          ${WEEKDAYS.map(d=>`<div class="cal-weekday">${d}</div>`).join('')}
+        </div>
+        <div class="cal-grid">${dayCells}</div>
+      </div>
+
+      <div class="card">
+        <h2>${uiState.selectedDate ? 'Horarios para el ' + uiState.selectedDate.toLocaleDateString('es-VE',{weekday:'long',day:'numeric',month:'long'}) : 'Horarios disponibles'}</h2>
+        ${slotsHtml}
+      </div>
+    </div>
+
+    <div id="bookingFormWrap"></div>
+  `;
+}
+
+function attachPublicoHandlers() {
+  const sel = document.getElementById('sessionTypeSelect');
+  if (sel) sel.onchange = () => { uiState.selectedSessionType = sel.value; };
+
+  document.getElementById('prevMonth')?.addEventListener('click', () => {
+    uiState.calMonth = new Date(uiState.calMonth.getFullYear(), uiState.calMonth.getMonth()-1, 1);
+    uiState.selectedDate = null;
+    render();
+  });
+  document.getElementById('nextMonth')?.addEventListener('click', () => {
+    uiState.calMonth = new Date(uiState.calMonth.getFullYear(), uiState.calMonth.getMonth()+1, 1);
+    uiState.selectedDate = null;
+    render();
+  });
+
+  document.querySelectorAll('.cal-day[data-date]').forEach(btn => {
+    btn.onclick = () => { uiState.selectedDate = new Date(btn.dataset.date); render(); };
+  });
+
+  document.querySelectorAll('.slot-btn').forEach(btn => {
+    btn.onclick = () => {
+      const wrap = document.getElementById('bookingFormWrap');
+      wrap.innerHTML = bookingFormHtml(btn.dataset.start, btn.dataset.end);
+      wrap.scrollIntoView({ behavior: 'smooth' });
+      document.getElementById('bookingForm').onsubmit = (e) => {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        const typeObj = DB.sessionTypes.find(t => t.id === uiState.selectedSessionType);
+        DB.sessions.push({
+          id: uid(),
+          clientName: fd.get('clientName'),
+          clientContact: fd.get('clientContact'),
+          sessionTypeName: typeObj?.name ?? 'Sesión',
+          notes: fd.get('notes') || '',
+          startAt: btn.dataset.start,
+          endAt: btn.dataset.end,
+          status: 'pendiente',
+          depositAmount: null,
+          depositAccountId: null,
+          depositRetained: false,
+        });
+        saveData();
+        wrap.innerHTML = `<div class="card" style="text-align:center;margin-top:16px;">
+          <p style="font-size:15px;font-weight:600;color:var(--green);">¡Reserva recibida!</p>
+          <p style="font-size:13px;color:var(--brand-700);">Quedó como <strong>pendiente</strong>. Ve a la pestaña "Sesiones" para confirmarla.</p>
+        </div>`;
+        toast('Reserva creada como pendiente');
+      };
+    };
+  });
+}
+
+function bookingFormHtml(start, end) {
+  const s = new Date(start), e = new Date(end);
+  return `
+    <div class="card" style="margin-top:16px;max-width:480px;">
+      <h2>Completa tu reserva</h2>
+      <p style="font-size:13px;color:var(--brand-700);margin-bottom:14px;">
+        ${s.toLocaleDateString('es-VE',{weekday:'long',day:'numeric',month:'long'})} ·
+        ${s.toLocaleTimeString('es-VE',{hour:'numeric',minute:'2-digit'})} -
+        ${e.toLocaleTimeString('es-VE',{hour:'numeric',minute:'2-digit'})}
+      </p>
+      <form id="bookingForm">
+        <div class="field">
+          <label class="field-label">Nombre completo</label>
+          <input name="clientName" required placeholder="Ej. María Pérez">
+        </div>
+        <div class="field">
+          <label class="field-label">Teléfono o correo</label>
+          <input name="clientContact" required placeholder="0412-1234567">
+        </div>
+        <div class="field">
+          <label class="field-label">Notas (opcional)</label>
+          <textarea name="notes" rows="3"></textarea>
+        </div>
+        <button type="submit" class="btn">Confirmar reserva</button>
+      </form>
+    </div>
+  `;
+}
+
+/* ============================================================
+   VISTA: SESIONES (panel privado)
+============================================================ */
+const STATUS_LABEL = {
+  pendiente: 'Pendiente', confirmada: 'Confirmada',
+  cancelada_total: 'Cancelada (total)', cancelada_parcial: 'Cancelada (parcial)',
+  completada: 'Completada',
+};
+function statusPillClass(status) {
+  if (status === 'pendiente') return 'pendiente';
+  if (status === 'confirmada') return 'confirmada';
+  if (status === 'completada') return 'completada';
+  return 'cancelada';
+}
+
+function viewSesiones() {
+  const filters = ['todas','pendiente','confirmada','completada','cancelada'];
+  const list = [...DB.sessions].sort((a,b) => new Date(b.startAt) - new Date(a.startAt));
+  const filtered = uiState.sessionFilter === 'todas'
+    ? list
+    : uiState.sessionFilter === 'cancelada'
+      ? list.filter(s => s.status.startsWith('cancelada'))
+      : list.filter(s => s.status === uiState.sessionFilter);
+
+  const rows = filtered.map(s => {
+    const isActive = s.status === 'pendiente' || s.status === 'confirmada';
+    const depositOpen = uiState.openDepositId === s.id;
+    return `
+      <tr>
+        <td><strong>${s.clientName}</strong><br><span style="color:var(--brand-500);font-size:12px;">${s.clientContact}</span></td>
+        <td>${s.sessionTypeName}</td>
+        <td>${new Date(s.startAt).toLocaleString('es-VE',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})}</td>
+        <td>
+          <span class="pill ${statusPillClass(s.status)}">${STATUS_LABEL[s.status]}</span>
+          ${s.depositRetained ? '<div style="font-size:11px;color:var(--red);margin-top:3px;">Anticipo retenido</div>' : ''}
+        </td>
+        <td>${s.depositAmount ? money(s.depositAmount,'VES') : '—'}</td>
+        <td>
+          <div class="row">
+            ${s.status==='pendiente' ? `<button class="btn outline small" data-action="confirm" data-id="${s.id}">Confirmar</button>` : ''}
+            ${s.status==='confirmada' ? `<button class="btn outline small" data-action="complete" data-id="${s.id}">Completar</button>` : ''}
+            ${isActive ? `<button class="btn outline small" data-action="toggle-deposit" data-id="${s.id}">Anticipo</button>` : ''}
+            ${isActive ? `<button class="btn danger small" data-action="cancel" data-id="${s.id}">Cancelar</button>` : ''}
+          </div>
+          ${depositOpen ? `
+            <form data-deposit-form="${s.id}" class="row" style="margin-top:8px;background:var(--brand-50);padding:8px;border-radius:8px;">
+              <input name="amount" type="number" step="0.01" placeholder="Monto" required style="width:90px;">
+              <select name="accountId" required style="width:130px;">
+                <option value="">Cuenta</option>
+                ${DB.accounts.map(a=>`<option value="${a.id}">${a.name}</option>`).join('')}
+              </select>
+              <button type="submit" class="btn small">Guardar</button>
+            </form>` : ''}
+        </td>
+      </tr>`;
+  }).join('');
+
+  return `
+    <h1>Sesiones</h1>
+    <div class="filters">
+      ${filters.map(f => `<button class="${f===uiState.sessionFilter?'active':''}" data-filter="${f}">
+        ${f==='todas'?'Todas':(STATUS_LABEL[f] || 'Canceladas')}</button>`).join('')}
+    </div>
+    <div class="card" style="overflow-x:auto;padding:0;">
+      <table style="min-width:720px;">
+        <thead><tr><th>Cliente</th><th>Sesión</th><th>Fecha</th><th>Estado</th><th>Anticipo</th><th>Acciones</th></tr></thead>
+        <tbody>${rows || `<tr><td colspan="6" class="empty">No hay sesiones en este filtro. Crea una desde "Calendario público".</td></tr>`}</tbody>
+      </table>
+    </div>
+  `;
+}
+
+function attachSesionesHandlers() {
+  document.querySelectorAll('[data-filter]').forEach(btn => {
+    btn.onclick = () => { uiState.sessionFilter = btn.dataset.filter; render(); };
+  });
+  document.querySelectorAll('[data-action]').forEach(btn => {
+    const id = btn.dataset.id;
+    const session = DB.sessions.find(s => s.id === id);
+    if (btn.dataset.action === 'confirm') btn.onclick = () => { session.status = 'confirmada'; saveData(); render(); toast('Sesión confirmada'); };
+    if (btn.dataset.action === 'complete') btn.onclick = () => { session.status = 'completada'; saveData(); render(); toast('Sesión completada'); };
+    if (btn.dataset.action === 'toggle-deposit') btn.onclick = () => {
+      uiState.openDepositId = uiState.openDepositId === id ? null : id; render();
+    };
+    if (btn.dataset.action === 'cancel') btn.onclick = () => {
+      const reason = prompt('Motivo de cancelación (opcional):') || '';
+      session.status = 'cancelada_total';
+      session.cancellationReason = reason;
+      session.depositRetained = !!session.depositAmount;
+      saveData(); render();
+      toast('Sesión cancelada — el anticipo no se devuelve');
+    };
+  });
+  document.querySelectorAll('[data-deposit-form]').forEach(form => {
+    form.onsubmit = (e) => {
+      e.preventDefault();
+      const id = form.dataset.depositForm;
+      const session = DB.sessions.find(s => s.id === id);
+      const fd = new FormData(form);
+      const amount = Number(fd.get('amount'));
+      const accountId = fd.get('accountId');
+      session.depositAmount = amount;
+      session.depositAccountId = accountId;
+      DB.transactions.push({
+        id: uid(), type: 'ingreso', amount, accountId,
+        description: 'Anticipo de sesión', sessionId: id,
+        occurredAt: new Date().toISOString(),
+      });
+      uiState.openDepositId = null;
+      saveData(); render();
+      toast('Anticipo registrado');
+    };
+  });
+}
+
+/* ============================================================
+   VISTA: FINANZAS
+============================================================ */
+function computeBalances() {
+  return DB.accounts.map(a => {
+    const balance = DB.transactions.filter(t => t.accountId === a.id)
+      .reduce((sum, t) => sum + (t.type === 'ingreso' ? t.amount : -t.amount), 0);
+    return { ...a, balance };
+  });
+}
+
+function viewFinanzas() {
+  const balances = computeBalances();
+  const totalVES = balances.filter(b=>b.currency==='VES').reduce((s,b)=>s+b.balance,0);
+  const totalUSD = balances.filter(b=>b.currency==='USD').reduce((s,b)=>s+b.balance,0);
+
+  const recentIncome = DB.transactions.filter(t=>t.type==='ingreso').sort((a,b)=>new Date(b.occurredAt)-new Date(a.occurredAt)).slice(0,8);
+  const recentExpense = DB.transactions.filter(t=>t.type==='gasto').sort((a,b)=>new Date(b.occurredAt)-new Date(a.occurredAt)).slice(0,8);
+
+  const accountOptions = DB.accounts.map(a=>`<option value="${a.id}">${a.name}</option>`).join('');
+  const categoryOptions = DB.expenseCategories.map(c=>`<option value="${c}">${c}</option>`).join('');
+
+  function txRow(t, sign) {
+    const acc = DB.accounts.find(a=>a.id===t.accountId);
+    return `<div class="row" style="justify-content:space-between;padding:8px 0;border-bottom:1px solid #f5f0e8;">
+      <div><div style="font-size:13px;">${t.description||'Sin nota'}</div>
+      <div style="font-size:11px;color:var(--brand-500);">${acc?.name||''} · ${new Date(t.occurredAt).toLocaleDateString('es-VE')}</div></div>
+      <div style="font-weight:600;color:${sign==='+'?'var(--green)':'var(--red)'};">${sign}${t.amount.toLocaleString('es-VE')}</div>
+    </div>`;
+  }
+
+  return `
+    <h1>Finanzas</h1>
+    <div class="grid grid-4" style="margin-bottom:16px;">
+      ${balances.map(b => `<div class="card"><div class="label">${b.name}</div><div class="value">${money(b.balance,b.currency)}</div></div>`).join('')}
+    </div>
+    <div class="total-card" style="margin-bottom:24px;">
+      <div style="font-size:12px;opacity:.8;">Total disponible (referencial)</div>
+      <div class="value">Bs. ${totalVES.toLocaleString('es-VE',{minimumFractionDigits:2})} ${totalUSD ? ' + $ '+totalUSD.toLocaleString('es-VE',{minimumFractionDigits:2}) : ''}</div>
+    </div>
+
+    <div class="grid grid-2">
+      <div class="card">
+        <h2>Registrar ingreso</h2>
+        <form id="incomeForm">
+          <div class="field"><label class="field-label">Monto</label><input name="amount" type="number" step="0.01" required></div>
+          <div class="field"><label class="field-label">Cuenta destino</label><select name="accountId" required><option value="">Selecciona...</option>${accountOptions}</select></div>
+          <div class="field"><label class="field-label">Nota</label><input name="description" placeholder="Ej. Pago sesión"></div>
+          <button type="submit" class="btn">Registrar ingreso</button>
+        </form>
+      </div>
+      <div class="card">
+        <h2>Registrar gasto</h2>
+        <form id="expenseForm">
+          <div class="field"><label class="field-label">Monto</label><input name="amount" type="number" step="0.01" required></div>
+          <div class="field"><label class="field-label">Cuenta origen</label><select name="accountId" required><option value="">Selecciona...</option>${accountOptions}</select></div>
+          <div class="field"><label class="field-label">Categoría</label><select name="category"><option value="">Sin categoría</option>${categoryOptions}</select></div>
+          <div class="field"><label class="field-label">Nota</label><input name="description" placeholder="Ej. Compra memoria SD"></div>
+          <button type="submit" class="btn">Registrar gasto</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="grid grid-2" style="margin-top:20px;">
+      <div class="card"><h2>Últimos ingresos</h2>${recentIncome.map(t=>txRow(t,'+')).join('') || '<p class="empty">Sin ingresos aún</p>'}</div>
+      <div class="card"><h2>Últimos gastos</h2>${recentExpense.map(t=>txRow(t,'-')).join('') || '<p class="empty">Sin gastos aún</p>'}</div>
+    </div>
+
+    <div class="card" style="margin-top:20px;">
+      <h2>¿A dónde se fue el dinero? (por categoría)</h2>
+      ${renderCategoryBreakdown()}
+    </div>
+  `;
+}
+
+function renderCategoryBreakdown() {
+  const totals = {};
+  DB.transactions.filter(t=>t.type==='gasto').forEach(t => {
+    const cat = t.category || 'Sin categoría';
+    totals[cat] = (totals[cat]||0) + t.amount;
+  });
+  const entries = Object.entries(totals).sort((a,b)=>b[1]-a[1]);
+  if (entries.length===0) return '<p class="empty">Aún no hay gastos categorizados.</p>';
+  return entries.map(([cat,total]) =>
+    `<div class="row" style="justify-content:space-between;padding:6px 0;">
+      <span style="font-size:13px;color:var(--brand-700);">${cat}</span>
+      <strong style="font-size:13px;">Bs. ${total.toLocaleString('es-VE')}</strong>
+    </div>`).join('');
+}
+
+function attachFinanzasHandlers() {
+  document.getElementById('incomeForm').onsubmit = (e) => {
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    DB.transactions.push({
+      id: uid(), type: 'ingreso', amount: Number(fd.get('amount')),
+      accountId: fd.get('accountId'), description: fd.get('description') || '',
+      occurredAt: new Date().toISOString(),
+    });
+    saveData(); render(); toast('Ingreso registrado');
+  };
+  document.getElementById('expenseForm').onsubmit = (e) => {
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    DB.transactions.push({
+      id: uid(), type: 'gasto', amount: Number(fd.get('amount')),
+      accountId: fd.get('accountId'), category: fd.get('category') || '',
+      description: fd.get('description') || '', occurredAt: new Date().toISOString(),
+    });
+    saveData(); render(); toast('Gasto registrado');
+  };
+}
+
+/* ============================================================
+   VISTA: CONTENIDO
+============================================================ */
+const IDEA_BANK = [
+  'Reel detrás de cámaras de tu última sesión',
+  'Carrusel: antes/después de edición',
+  'Testimonio de cliente en formato historia',
+  'Tip rápido de pose para retratos',
+  'Behind the scenes de una boda reciente',
+  'Comparación de looks con distinta iluminación',
+  'Video corto: cómo preparo mi equipo',
+  'Encuesta en historias sobre estilos favoritos',
+];
+const CONTENT_STATUSES = ['idea','planificado','en_diseno','listo','publicado'];
+const CONTENT_LABEL = { idea:'Idea', planificado:'Planificado', en_diseno:'En diseño', listo:'Listo', publicado:'Publicado' };
+
+function viewContenido() {
+  const accOptions = DB.socialAccounts.map(a=>`<option value="${a.id}">${a.label}</option>`).join('');
+
+  const board = CONTENT_STATUSES.map(status => {
+    const items = DB.contentPosts.filter(p=>p.status===status);
+    return `<div class="board-col">
+      <div class="col-title">${CONTENT_LABEL[status]}</div>
+      ${items.map(p => `
+        <div class="post-card">
+          <div class="title">${p.title}</div>
+          <div class="meta">${DB.socialAccounts.find(a=>a.id===p.socialAccountId)?.label || ''} ${p.contentType?('· '+p.contentType):''}</div>
+          <select data-post-status="${p.id}" style="margin-top:6px;font-size:12px;">
+            ${CONTENT_STATUSES.map(s=>`<option value="${s}" ${s===p.status?'selected':''}>${CONTENT_LABEL[s]}</option>`).join('')}
+          </select>
+        </div>
+      `).join('') || ''}
+    </div>`;
+  }).join('');
+
+  return `
+    <h1>Contenido</h1>
+
+    <div class="card" style="margin-bottom:20px;">
+      <h2>✨ Generador de ideas (simulado offline)</h2>
+      <div class="row" style="margin-bottom:10px;">
+        <select id="ideaAccount" style="width:220px;">${accOptions}</select>
+        <button class="btn" id="generateIdeasBtn">Generar ideas</button>
+      </div>
+      <div id="ideasResult"></div>
+      <p style="font-size:11px;color:var(--brand-500);margin-top:8px;">
+        * En la versión real esto llama a la API de Claude. Aquí se simula con un banco de ideas local para probar el flujo sin conexión.
+      </p>
+    </div>
+
+    <div class="row" style="justify-content:space-between;margin-bottom:12px;">
+      <h2 style="margin:0;">Calendario editorial</h2>
+      <button class="btn" id="newPostBtn">+ Nuevo post</button>
+    </div>
+    <div id="newPostFormWrap"></div>
+    <div class="board">${board}</div>
+  `;
+}
+
+function attachContenidoHandlers() {
+  document.getElementById('generateIdeasBtn').onclick = () => {
+    const shuffled = [...IDEA_BANK].sort(()=>Math.random()-0.5).slice(0,5);
+    document.getElementById('ideasResult').innerHTML = shuffled.map(i =>
+      `<div style="background:var(--brand-50);border-radius:8px;padding:8px 10px;font-size:13px;margin-bottom:6px;">${i}</div>`
+    ).join('');
+  };
+
+  document.getElementById('newPostBtn').onclick = () => {
+    const wrap = document.getElementById('newPostFormWrap');
+    wrap.innerHTML = `
+      <form id="newPostForm" class="card grid grid-2" style="margin-bottom:16px;">
+        <select name="socialAccountId" required><option value="">Cuenta...</option>${DB.socialAccounts.map(a=>`<option value="${a.id}">${a.label}</option>`).join('')}</select>
+        <input name="title" required placeholder="Título del post">
+        <input name="contentType" placeholder="Tipo (reel, carrusel...)">
+        <input name="scheduledAt" type="date">
+        <button type="submit" class="btn" style="grid-column:1/-1;">Guardar</button>
+      </form>`;
+    document.getElementById('newPostForm').onsubmit = (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      DB.contentPosts.push({
+        id: uid(), socialAccountId: fd.get('socialAccountId'), title: fd.get('title'),
+        contentType: fd.get('contentType')||'', scheduledAt: fd.get('scheduledAt')||'', status: 'planificado',
+      });
+      saveData(); render(); toast('Post creado');
+    };
+  };
+
+  document.querySelectorAll('[data-post-status]').forEach(sel => {
+    sel.onchange = () => {
+      const post = DB.contentPosts.find(p=>p.id===sel.dataset.postStatus);
+      post.status = sel.value;
+      saveData(); render();
+    };
+  });
+}
+
+/* ============================================================
+   VISTA: TIEMPO
+============================================================ */
+function durationLabel(start, end) {
+  const ms = (end ? new Date(end) : new Date()) - new Date(start);
+  const minutes = Math.round(ms/60000);
+  const h = Math.floor(minutes/60), m = minutes%60;
+  return h>0 ? `${h}h ${m}m` : `${m}m`;
+}
+
+function viewTiempo() {
+  const active = DB.timeLogs.find(l=>!l.endedAt);
+  const logs = [...DB.timeLogs].sort((a,b)=>new Date(b.startedAt)-new Date(a.startedAt));
+
+  const weekTotals = {};
+  logs.forEach(l => {
+    const d = new Date(l.startedAt);
+    const monday = new Date(d); monday.setDate(d.getDate() - ((d.getDay()+6)%7));
+    const key = monday.toLocaleDateString('es-VE',{day:'numeric',month:'short'});
+    const ms = (l.endedAt?new Date(l.endedAt):new Date()) - new Date(l.startedAt);
+    weekTotals[key] = (weekTotals[key]||0) + Math.round(ms/60000);
+  });
+
+  return `
+    <h1>Registro de tiempo</h1>
+    <div class="card" style="margin-bottom:20px;">
+      <div class="row">
+        <select id="activitySelect" ${active?'disabled':''} style="width:220px;">
+          <option>Sesión fotográfica</option>
+          <option>Edición</option>
+          <option>Reunión con cliente</option>
+          <option>Planificación de contenido</option>
+          <option>Administración</option>
+        </select>
+        ${active
+          ? `<button class="btn danger" id="stopBtn">Detener (${durationLabel(active.startedAt)})</button>`
+          : `<button class="btn" id="startBtn">Iniciar registro</button>`}
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:20px;">
+      <h2>Ocupación semanal</h2>
+      <div class="grid grid-2">
+        ${Object.entries(weekTotals).slice(0,8).map(([week,min]) =>
+          `<div class="row" style="justify-content:space-between;background:var(--brand-50);padding:8px 10px;border-radius:8px;">
+            <span style="font-size:13px;">Semana del ${week}</span>
+            <strong style="font-size:13px;">${Math.floor(min/60)}h ${min%60}m</strong>
+          </div>`).join('') || '<p class="empty">Sin registros aún</p>'}
+      </div>
+    </div>
+
+    <div class="card" style="padding:0;">
+      ${logs.map(l => `
+        <div class="row" style="justify-content:space-between;padding:10px 16px;border-bottom:1px solid #f5f0e8;">
+          <div>
+            <div style="font-size:13px;">${l.activity}</div>
+            <div style="font-size:11px;color:var(--brand-500);">${new Date(l.startedAt).toLocaleString('es-VE',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})}</div>
+          </div>
+          <span style="font-size:13px;color:var(--brand-700);">${durationLabel(l.startedAt,l.endedAt)} ${!l.endedAt?'<span style="color:var(--amber);">(en curso)</span>':''}</span>
+        </div>`).join('') || '<p class="empty">No hay registros todavía.</p>'}
+    </div>
+  `;
+}
+
+function attachTiempoHandlers() {
+  document.getElementById('startBtn')?.addEventListener('click', () => {
+    const activity = document.getElementById('activitySelect').value;
+    DB.timeLogs.push({ id: uid(), activity, startedAt: new Date().toISOString(), endedAt: null });
+    saveData(); render(); toast('Registro iniciado');
+  });
+  document.getElementById('stopBtn')?.addEventListener('click', () => {
+    const active = DB.timeLogs.find(l=>!l.endedAt);
+    active.endedAt = new Date().toISOString();
+    saveData(); render(); toast('Registro detenido');
+  });
+}
+
+/* ============================================================
+   DISPATCH DE HANDLERS SEGÚN TAB ACTIVO
+============================================================ */
+function attachHandlers() {
+  if (currentTab === 'publico') attachPublicoHandlers();
+  if (currentTab === 'sesiones') attachSesionesHandlers();
+  if (currentTab === 'finanzas') attachFinanzasHandlers();
+  if (currentTab === 'contenido') attachContenidoHandlers();
+  if (currentTab === 'tiempo') attachTiempoHandlers();
+}
+
+render();
+</script>
+</body>
+</html>
